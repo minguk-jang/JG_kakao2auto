@@ -328,16 +328,16 @@ export const API_KEY = "sk_live_1234567890";
 
     it('should mask custom credential headers', () => {
       const headers = {
-        'X-Gemini-Key': 'AIzaSyDummyKey1234567890abcdef',
-        'X-NewsAPI-Key': 'newsapi_key_1234567890',
+        'X-Naver-Client-Id': 'naver_client_id_1234567890',
+        'X-Naver-Client-Secret': 'naver_client_secret_abcdef',
         'User-Agent': 'MyBot/1.0',
       };
 
       const masked = maskSensitiveObject(headers);
 
-      // Headers with Key in name should be masked
-      expect(String(masked['X-Gemini-Key'])).toContain('****');
-      expect(String(masked['X-NewsAPI-Key'])).toContain('****');
+      // Headers with Client-Id and Client-Secret should be masked
+      expect(String(masked['X-Naver-Client-Id'])).toContain('****');
+      expect(String(masked['X-Naver-Client-Secret'])).toContain('****');
       expect(masked['User-Agent']).toBe('MyBot/1.0');
     });
   });

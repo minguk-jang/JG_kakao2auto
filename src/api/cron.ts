@@ -40,7 +40,12 @@ export default async (req: VercelRequest, res: VercelResponse) => {
     const envConfig = getEnvConfig();
 
     // Initialize services
-    const newsAggregator = new NewsAggregator(envConfig.newsApiKey!);
+    const naverClientId = process.env.NAVER_CLIENT_ID;
+    const naverClientSecret = process.env.NAVER_CLIENT_SECRET;
+    if (!naverClientId || !naverClientSecret) {
+      throw new Error('NAVER_CLIENT_ID and NAVER_CLIENT_SECRET are required');
+    }
+    const newsAggregator = new NewsAggregator(naverClientId, naverClientSecret);
     const summarizer = new Summarizer(envConfig.geminiApiKey);
     const kakaoTalkUserId = process.env.KAKAO_TALK_USER_ID;
     if (!kakaoTalkUserId) {

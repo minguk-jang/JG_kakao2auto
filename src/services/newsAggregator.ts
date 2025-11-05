@@ -1,49 +1,48 @@
 /**
  * News Aggregator Service
  *
- * Fetches Korean and international economic news from multiple sources.
+ * Fetches Korean economic news from Naver News API.
  * Handles news collection, validation, and deduplication.
  */
 
 import crypto from 'crypto';
-import { NewsArticle as NewsArticleContract, NewsAPIResponse } from '../contracts/internal-api';
+import { NewsArticle as NewsArticleContract, NaverNewsResponse } from '../contracts/internal-api';
 import { NEWS_CONFIG, VALIDATION_RULES } from '../config/constants';
 import { logger } from '../utils/logger';
 import { retryWithBackoff } from '../utils/retryLogic';
 import { createServiceError } from '../utils/errorHandler';
 
 export class NewsAggregator {
-  private newsApiKey: string;
-  private newsApiBaseUrl = 'https://newsapi.org/v2';
+  private naverClientId: string;
+  private naverClientSecret: string;
+  private naverApiBaseUrl = 'https://openapi.naver.com/v1/search/news';
 
-  constructor(newsApiKey: string) {
-    this.newsApiKey = newsApiKey;
+  constructor(naverClientId: string, naverClientSecret: string) {
+    this.naverClientId = naverClientId;
+    this.naverClientSecret = naverClientSecret;
   }
 
   /**
-   * Aggregate news from Korean and international sources
+   * Aggregate news from Naver News API
    */
   async aggregateNews(): Promise<{
     korean: NewsArticleContract[];
     international: NewsArticleContract[];
   }> {
-    logger.info('Starting news aggregation', {
+    logger.info('Starting news aggregation from Naver News API', {
       maxArticles: NEWS_CONFIG.ARTICLES_PER_SUMMARY,
       categories: NEWS_CONFIG.CATEGORIES,
     });
 
     try {
-      const [korean, international] = await Promise.all([
-        this.fetchKoreanNews(),
-        this.fetchInternationalNews(),
-      ]);
+      const korean = await this.fetchKoreanNews();
 
       logger.info('News aggregation completed', {
         koreanArticles: korean.length,
-        internationalArticles: international.length,
+        internationalArticles: 0,  // Naver only provides Korean news
       });
 
-      return { korean, international };
+      return { korean, international: [] };
     } catch (error) {
       logger.error('News aggregation failed', error as Error);
       throw createServiceError(error, 'News aggregation');
@@ -51,102 +50,70 @@ export class NewsAggregator {
   }
 
   /**
-   * Fetch Korean economic news
+   * Fetch Korean economic news from Naver News API
    */
   private async fetchKoreanNews(): Promise<NewsArticleContract[]> {
-    logger.debug('Fetching Korean economic news');
+    logger.debug('Fetching Korean economic news from Naver');
 
     try {
-      const query = '경제 AND (주식 OR 환율 OR 통화 OR 기업)';
+      const query = '경제 뉴스';  // Basic economic news query
       const result = await retryWithBackoff(
         () =>
-          this.fetchFromNewsAPI({
-            q: query,
-            language: 'ko',
-            sortBy: 'publishedAt',
-            pageSize: NEWS_CONFIG.ARTICLES_PER_SUMMARY,
+          this.fetchFromNaverAPI({
+            query,
+            display: NEWS_CONFIG.ARTICLES_PER_SUMMARY,
+            start: 1,
+            sort: 'date',  // Sort by recent date
           }),
         {},
-        'Korean news fetch'
+        'Korean news fetch from Naver'
       );
 
       return result.success && result.data
         ? this.validateAndProcessArticles(result.data, 'ko')
         : [];
     } catch (error) {
-      logger.warn('Failed to fetch Korean news, continuing with empty list');
+      logger.warn('Failed to fetch Korean news from Naver, continuing with empty list');
       return [];
     }
   }
 
   /**
-   * Fetch international economic news
+   * Fetch articles from Naver News API
    */
-  private async fetchInternationalNews(): Promise<NewsArticleContract[]> {
-    logger.debug('Fetching international economic news');
-
-    try {
-      const query = 'business OR economy OR stocks OR currency OR commodities';
-      const result = await retryWithBackoff(
-        () =>
-          this.fetchFromNewsAPI({
-            q: query,
-            language: 'en',
-            sortBy: 'publishedAt',
-            pageSize: NEWS_CONFIG.ARTICLES_PER_SUMMARY,
-          }),
-        {},
-        'International news fetch'
-      );
-
-      return result.success && result.data
-        ? this.validateAndProcessArticles(result.data, 'en')
-        : [];
-    } catch (error) {
-      logger.warn('Failed to fetch international news, continuing with empty list');
-      return [];
-    }
-  }
-
-  /**
-   * Fetch articles from NewsAPI
-   */
-  private async fetchFromNewsAPI(params: {
-    q: string;
-    language: string;
-    sortBy: string;
-    pageSize: number;
+  private async fetchFromNaverAPI(params: {
+    query: string;
+    display: number;
+    start: number;
+    sort: string;
   }): Promise<any[]> {
-    const url = new URL(`${this.newsApiBaseUrl}/everything`);
-    url.searchParams.append('q', params.q);
-    url.searchParams.append('language', params.language);
-    url.searchParams.append('sortBy', params.sortBy);
-    url.searchParams.append('pageSize', params.pageSize.toString());
-    url.searchParams.append('apiKey', this.newsApiKey);
+    const url = new URL(this.naverApiBaseUrl);
+    url.searchParams.append('query', params.query);
+    url.searchParams.append('display', params.display.toString());
+    url.searchParams.append('start', params.start.toString());
+    url.searchParams.append('sort', params.sort);
 
     const response = await fetch(url.toString(), {
       method: 'GET',
       headers: {
+        'X-Naver-Client-Id': this.naverClientId,
+        'X-Naver-Client-Secret': this.naverClientSecret,
         'User-Agent': 'DailyNewsBot/1.0',
       },
     });
 
     if (!response.ok) {
-      const error = new Error(`NewsAPI returned ${response.status}`);
-      throw createServiceError(error, 'NewsAPI call');
+      const error = new Error(`Naver News API returned ${response.status}`);
+      throw createServiceError(error, 'Naver News API call');
     }
 
-    const data = (await response.json()) as NewsAPIResponse;
+    const data = (await response.json()) as NaverNewsResponse;
 
-    if (data.status !== 'ok') {
-      throw createServiceError(new Error(data.status), 'NewsAPI status');
-    }
-
-    return data.articles || [];
+    return data.items || [];
   }
 
   /**
-   * Validate and process articles
+   * Validate and process articles from Naver News API
    */
   private validateAndProcessArticles(
     articles: any[],
@@ -158,35 +125,38 @@ export class NewsAggregator {
 
     for (const article of articles.slice(0, NEWS_CONFIG.ARTICLES_PER_SUMMARY)) {
       try {
-        // Check article age
-        const publishedAt = new Date(article.publishedAt);
+        // Check article age (Naver uses RFC 2822 format)
+        const publishedAt = this.parseNaverDate(article.pubDate);
         if (now.getTime() - publishedAt.getTime() > maxAge) {
           logger.debug('Skipping old article');
           continue;
         }
 
         // Validate required fields
-        if (!article.title || !article.url || !article.content) {
+        if (!article.title || !article.originallink || !article.description) {
           logger.debug('Skipping article with missing fields');
           continue;
         }
 
         // Validate URL format
-        if (!this.isValidUrl(article.url)) {
+        if (!this.isValidUrl(article.originallink)) {
           logger.debug('Skipping article with invalid URL');
           continue;
         }
 
+        // Remove HTML tags from title
+        const cleanTitle = this.removeHtmlTags(article.title);
+
         // Create NewsArticle
         const newsArticle: NewsArticleContract = {
-          id: this.generateArticleId(article.url),
-          title: article.title.trim(),
-          source: article.source?.name || 'Unknown',
-          url: article.url.trim(),
-          publishedAt: article.publishedAt,
-          content: (article.content || article.description || '').trim(),
+          id: this.generateArticleId(article.originallink),
+          title: cleanTitle.trim(),
+          source: 'Naver News',
+          url: article.originallink.trim(),
+          publishedAt: publishedAt.toISOString(),
+          content: article.description.trim(),
           language,
-          category: this.categorizeArticle(article.title, article.description),
+          category: this.categorizeArticle(cleanTitle, article.description),
         };
 
         processed.push(newsArticle);
@@ -198,6 +168,21 @@ export class NewsAggregator {
     }
 
     return processed;
+  }
+
+  /**
+   * Parse Naver date format (RFC 2822) to JavaScript Date
+   * Example: "Mon, 06 Nov 2024 12:00:00 +0900"
+   */
+  private parseNaverDate(dateString: string): Date {
+    return new Date(dateString);
+  }
+
+  /**
+   * Remove HTML tags from string
+   */
+  private removeHtmlTags(html: string): string {
+    return html.replace(/<[^>]*>/g, '');
   }
 
   /**
@@ -227,10 +212,10 @@ export class NewsAggregator {
     if (content.includes('주식') || content.includes('stock')) return 'stocks';
     if (content.includes('환율') || content.includes('currency') || content.includes('forex'))
       return 'forex';
-    if (content.includes('기업') || content.includes('company') || content.includes('business'))
-      return 'business';
     if (content.includes('원유') || content.includes('유가') || content.includes('commodit'))
       return 'commodities';
+    if (content.includes('기업') || content.includes('company') || content.includes('business'))
+      return 'business';
 
     return 'business';
   }

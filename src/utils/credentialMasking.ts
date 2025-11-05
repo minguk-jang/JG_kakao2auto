@@ -15,6 +15,7 @@ const CREDENTIAL_PATTERNS = [
   /api_[a-zA-Z0-9]+/g,
   /key_[a-zA-Z0-9]+/g,
   /token_[a-zA-Z0-9]+/g,
+  /naver_[a-zA-Z0-9_]+/g,
 
   // Bearer tokens
   /Bearer\s+[a-zA-Z0-9\-_.~+/]+=*/gi,
@@ -38,6 +39,8 @@ const SENSITIVE_KEY_NAMES = [
   'KAKAO_TALK_API_KEY',
   'GEMINI_API_KEY',
   'NEWS_API_KEY',
+  'NAVER_CLIENT_ID',
+  'NAVER_CLIENT_SECRET',
   'SUPABASE_KEY',
   'SUPABASE_URL',
   'token',
@@ -53,6 +56,8 @@ const SENSITIVE_KEY_NAMES = [
   'kakaoTalkApiKey',
   'geminiApiKey',
   'newsApiKey',
+  'naverClientId',
+  'naverClientSecret',
 ];
 
 /**
@@ -149,14 +154,17 @@ export function maskSensitiveString(text: string): string {
   masked = masked.replace(/KAKAO_TALK_API_KEY\s*=\s*\S+/g, 'KAKAO_TALK_API_KEY=****');
   masked = masked.replace(/GEMINI_API_KEY\s*=\s*\S+/g, 'GEMINI_API_KEY=****');
   masked = masked.replace(/NEWS_API_KEY\s*=\s*\S+/g, 'NEWS_API_KEY=****');
+  masked = masked.replace(/NAVER_CLIENT_ID\s*=\s*\S+/g, 'NAVER_CLIENT_ID=****');
+  masked = masked.replace(/NAVER_CLIENT_SECRET\s*=\s*\S+/g, 'NAVER_CLIENT_SECRET=****');
   masked = masked.replace(/SUPABASE_KEY\s*=\s*\S+/g, 'SUPABASE_KEY=****');
   masked = masked.replace(/SUPABASE_URL\s*=\s*\S+/g, 'SUPABASE_URL=****');
 
-  // Mask credential patterns (sk_*, api_*, etc.)
+  // Mask credential patterns (sk_*, api_*, naver_*, etc.)
   masked = masked.replace(/sk_[a-zA-Z0-9_\-]+/g, (match) => maskCredential(match));
   masked = masked.replace(/api_[a-zA-Z0-9_\-]+/g, (match) => maskCredential(match));
   masked = masked.replace(/key_[a-zA-Z0-9_\-]+/g, (match) => maskCredential(match));
   masked = masked.replace(/token_[a-zA-Z0-9_\-]+/g, (match) => maskCredential(match));
+  masked = masked.replace(/naver_[a-zA-Z0-9_\-]+/g, (match) => maskCredential(match));
 
   // Mask JWT tokens (look for eyJ patterns which are base64 encoded JSON)
   masked = masked.replace(/eyJ[a-zA-Z0-9_\-\.]+/g, (match) => maskCredential(match));

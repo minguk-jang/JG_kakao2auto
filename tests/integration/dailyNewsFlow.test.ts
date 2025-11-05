@@ -215,8 +215,8 @@ describe('Daily News Delivery Flow', () => {
   });
 
   describe('News Aggregator Service', () => {
-    it('should initialize with API key', () => {
-      const aggregator = new NewsAggregator('test-api-key');
+    it('should initialize with Naver API credentials', () => {
+      const aggregator = new NewsAggregator('test-client-id', 'test-client-secret');
       expect(aggregator).toBeDefined();
     });
   });

@@ -119,6 +119,23 @@ export interface NewsAPIResponse {
 }
 
 /**
+ * Naver News API Response
+ */
+export interface NaverNewsResponse {
+  lastBuildDate: string;
+  total: number;
+  start: number;
+  display: number;
+  items: Array<{
+    title: string;                // HTML tags may be present
+    originallink: string;         // Original article URL
+    link: string;                 // Naver News URL
+    description: string;          // Article description
+    pubDate: string;              // RFC 2822 format
+  }>;
+}
+
+/**
  * Service Dependencies (for constructor injection)
  */
 export interface ServiceDependencies {

@@ -16,12 +16,12 @@ export const NEWS_CONFIG = {
 
   // News sources to fetch from
   SOURCES: {
-    KOREAN: ['newsapi', 'custom-korean-sources'],
-    INTERNATIONAL: ['newsapi'],
+    KOREAN: ['naver-news'],
+    INTERNATIONAL: [],  // Currently using only Naver for Korean news
   },
 
   // Categories to filter for economic news
-  CATEGORIES: ['business', 'economic', 'finance', 'stocks', 'market'],
+  CATEGORIES: ['business', 'stocks', 'forex', 'commodities'],
 
   // Maximum age of articles to consider (in hours)
   MAX_ARTICLE_AGE_HOURS: 24,
@@ -202,7 +202,8 @@ export const ENV_VALIDATION = {
 
   // Optional environment variables
   OPTIONAL: [
-    'NEWS_API_KEY',
+    'NAVER_CLIENT_ID',
+    'NAVER_CLIENT_SECRET',
     'SUPABASE_ENABLED',
     'SUPABASE_URL',
     'SUPABASE_KEY',
@@ -223,10 +224,15 @@ export const ENV_VALIDATION = {
       pattern: /^[a-zA-Z0-9_\-]+$/,
       description: 'Valid Gemini API key format',
     },
-    NEWS_API_KEY: {
+    NAVER_CLIENT_ID: {
       minLength: 10,
-      pattern: /^[a-zA-Z0-9]+$/,
-      description: 'Valid NewsAPI key format',
+      pattern: /^[a-zA-Z0-9_\-\.]+$/,
+      description: 'Valid Naver Client ID format',
+    },
+    NAVER_CLIENT_SECRET: {
+      minLength: 10,
+      pattern: /^[a-zA-Z0-9_\-\.]+$/,
+      description: 'Valid Naver Client Secret format',
     },
     LOG_LEVEL: {
       enum: ['debug', 'info', 'warn', 'error'],

@@ -131,7 +131,7 @@ describe('Error Handling and Resilience', () => {
 
   describe('NewsAggregator Resilience', () => {
     it('should continue with partial results when one source fails', async () => {
-      const aggregator = new NewsAggregator('test-api-key');
+      const aggregator = new NewsAggregator('test-client-id', 'test-client-secret');
 
       // Mock successful result
       const mockArticles = (mockNews as any).korean_news || [];
