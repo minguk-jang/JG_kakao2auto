@@ -2,19 +2,28 @@
  * KakaoTalk Client Service
  *
  * Sends formatted news messages to users via KakaoTalk REST API.
- * Handles message formatting, delivery, and error handling.
+ * Handles message formatting, delivery, error handling, and retry logic with error classification.
  */
 
-import { DailySummary as DailySummaryContract, KakaoTalkResponse } from '../contracts/internal-api';
+import { DailySummary as DailySummaryContract, KakaoTalkResponse, ServiceError } from '../contracts/internal-api';
 import { KAKAO_TALK_CONFIG, MESSAGE_TEMPLATE } from '../config/constants';
 import { logger } from '../utils/logger';
 import { retryWithBackoff } from '../utils/retryLogic';
-import { createServiceError } from '../utils/errorHandler';
+import { createServiceError, classifyHttpStatus, isRetryableError } from '../utils/errorHandler';
+
+export interface DeliveryResult {
+  success: boolean;
+  requestId?: string;
+  duration: number;
+  attempt: number;
+  error?: ServiceError;
+}
 
 export class KakaoTalkClient {
   private kakaoTalkApiKey: string;
   private kakaoTalkUserId: string;
   private kakaoTalkApiUrl: string;
+  private maxRetries = 3;
 
   constructor(kakaoTalkApiKey: string, kakaoTalkUserId: string) {
     this.kakaoTalkApiKey = kakaoTalkApiKey;
@@ -23,13 +32,9 @@ export class KakaoTalkClient {
   }
 
   /**
-   * Send daily news summary to user
+   * Send daily news summary to user with retry logic and error classification
    */
-  async sendDailySummary(summary: DailySummaryContract): Promise<{
-    success: boolean;
-    requestId?: string;
-    duration: number;
-  }> {
+  async sendDailySummary(summary: DailySummaryContract): Promise<DeliveryResult> {
     const startTime = Date.now();
 
     logger.info('Sending daily news summary to KakaoTalk', {
@@ -42,9 +47,10 @@ export class KakaoTalkClient {
 
       // Validate message size
       if (message.length > KAKAO_TALK_CONFIG.MAX_MESSAGE_LENGTH) {
-        throw new Error(
+        const error = new Error(
           `Message exceeds ${KAKAO_TALK_CONFIG.MAX_MESSAGE_LENGTH} character limit: ${message.length}`
         );
+        throw createServiceError(error, 'Message validation');
       }
 
       const result = await retryWithBackoff(
@@ -62,20 +68,34 @@ export class KakaoTalkClient {
       logger.info('Daily summary sent successfully', {
         summaryId: summary.id,
         duration,
+        attempts: result.attempts,
       });
 
       return {
         success: true,
         requestId: result.data.requestId,
         duration,
+        attempt: result.attempts,
       };
     } catch (error) {
       const duration = Date.now() - startTime;
+      const serviceError = error instanceof Error && (error as any).retryable !== undefined
+        ? (error as ServiceError)
+        : createServiceError(error, 'Send daily summary');
+
       logger.error('Failed to send daily summary', error as Error, {
         summaryId: summary.id,
         duration,
+        retryable: serviceError.retryable,
+        errorCode: serviceError.code,
       });
-      throw createServiceError(error, 'Send daily summary');
+
+      return {
+        success: false,
+        duration,
+        attempt: 3, // Already retried by retryWithBackoff
+        error: serviceError,
+      };
     }
   }
 
