@@ -189,3 +189,150 @@ export const DEBUG = {
   // Print execution timing details
   VERBOSE_TIMING: process.env.VERBOSE_TIMING === 'true',
 };
+
+/**
+ * Environment Variable Validation
+ */
+export const ENV_VALIDATION = {
+  // Required environment variables
+  REQUIRED: [
+    'KAKAO_TALK_API_KEY',
+    'GEMINI_API_KEY',
+  ],
+
+  // Optional environment variables
+  OPTIONAL: [
+    'NEWS_API_KEY',
+    'SUPABASE_ENABLED',
+    'SUPABASE_URL',
+    'SUPABASE_KEY',
+    'LOG_LEVEL',
+    'CRON_SECRET',
+    'KAKAO_TALK_USER_ID',
+  ],
+
+  // Validation rules for specific variables
+  RULES: {
+    KAKAO_TALK_API_KEY: {
+      minLength: 10,
+      pattern: /^[a-zA-Z0-9_\-\.]+$/,
+      description: 'Valid KakaoTalk API key format',
+    },
+    GEMINI_API_KEY: {
+      minLength: 10,
+      pattern: /^[a-zA-Z0-9_\-]+$/,
+      description: 'Valid Gemini API key format',
+    },
+    NEWS_API_KEY: {
+      minLength: 10,
+      pattern: /^[a-zA-Z0-9]+$/,
+      description: 'Valid NewsAPI key format',
+    },
+    LOG_LEVEL: {
+      enum: ['debug', 'info', 'warn', 'error'],
+      description: 'Valid log level',
+    },
+    SUPABASE_ENABLED: {
+      enum: ['true', 'false'],
+      description: 'Boolean value as string',
+    },
+  },
+};
+
+/**
+ * Validate environment variables
+ * Returns validation result with any errors found
+ */
+export function validateEnvironmentVariables(): {
+  valid: boolean;
+  errors: Array<{ key: string; message: string }>;
+  warnings: Array<{ key: string; message: string }>;
+} {
+  const errors: Array<{ key: string; message: string }> = [];
+  const warnings: Array<{ key: string; message: string }> = [];
+
+  // Check required variables
+  for (const key of ENV_VALIDATION.REQUIRED) {
+    const value = process.env[key];
+
+    if (!value) {
+      errors.push({
+        key,
+        message: `Required environment variable is missing: ${key}`,
+      });
+      continue;
+    }
+
+    if (!value.trim()) {
+      errors.push({
+        key,
+        message: `Environment variable ${key} is empty`,
+      });
+      continue;
+    }
+
+    // Check validation rules
+    const rules = (ENV_VALIDATION.RULES as any)[key];
+    if (rules) {
+      if (rules.minLength && value.length < rules.minLength) {
+        errors.push({
+          key,
+          message: `${key} must be at least ${rules.minLength} characters long`,
+        });
+      }
+
+      if (rules.pattern && !rules.pattern.test(value)) {
+        errors.push({
+          key,
+          message: `${key} format is invalid (${rules.description})`,
+        });
+      }
+
+      if (rules.enum && !rules.enum.includes(value)) {
+        errors.push({
+          key,
+          message: `${key} must be one of: ${rules.enum.join(', ')}`,
+        });
+      }
+    }
+  }
+
+  // Check optional variables (warn if invalid)
+  for (const key of ENV_VALIDATION.OPTIONAL) {
+    const value = process.env[key];
+
+    if (!value) {
+      continue; // Optional, so skip if not set
+    }
+
+    const rules = (ENV_VALIDATION.RULES as any)[key];
+    if (rules) {
+      if (rules.minLength && value.length < rules.minLength) {
+        warnings.push({
+          key,
+          message: `${key} should be at least ${rules.minLength} characters long`,
+        });
+      }
+
+      if (rules.pattern && !rules.pattern.test(value)) {
+        warnings.push({
+          key,
+          message: `${key} format may be invalid (${rules.description})`,
+        });
+      }
+
+      if (rules.enum && !rules.enum.includes(value)) {
+        warnings.push({
+          key,
+          message: `${key} should be one of: ${rules.enum.join(', ')} (got: ${value})`,
+        });
+      }
+    }
+  }
+
+  return {
+    valid: errors.length === 0,
+    errors,
+    warnings,
+  };
+}

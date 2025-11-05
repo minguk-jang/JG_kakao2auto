@@ -1,4 +1,10 @@
 import { getEnvConfig } from './envConfig';
+import {
+  maskSensitiveObject,
+  maskSensitiveString,
+  createSafeErrorMessage,
+  auditContextForCredentials,
+} from './credentialMasking';
 
 export type LogLevel = 'debug' | 'info' | 'warn' | 'error';
 
@@ -7,6 +13,7 @@ export type LogLevel = 'debug' | 'info' | 'warn' | 'error';
  *
  * Provides formatted, consistent logging with support for different log levels.
  * Never logs sensitive information (API keys, credentials).
+ * Automatically masks all credentials using credentialMasking utility.
  */
 
 interface LogContext {
@@ -15,8 +22,9 @@ interface LogContext {
 
 class Logger {
   private logLevel: LogLevel;
+  private enableCredentialAudit: boolean;
 
-  constructor(initialLogLevel?: LogLevel) {
+  constructor(initialLogLevel?: LogLevel, enableCredentialAudit?: boolean) {
     try {
       const config = getEnvConfig();
       this.logLevel = initialLogLevel || config.logLevel;
@@ -24,41 +32,38 @@ class Logger {
       // If env config fails, default to info
       this.logLevel = initialLogLevel || 'info';
     }
+    // Enable audit by default in development, disable in production
+    this.enableCredentialAudit = enableCredentialAudit !== false;
   }
 
   /**
-   * Mask sensitive values in context objects
+   * Mask sensitive values in context objects using credentialMasking utility
    */
   private maskSensitiveData(context?: LogContext): LogContext | undefined {
     if (!context) return undefined;
 
-    const sensitiveKeys = [
-      'apiKey',
-      'api_key',
-      'KAKAO_TALK_API_KEY',
-      'GEMINI_API_KEY',
-      'NEWS_API_KEY',
-      'token',
-      'authorization',
-      'password',
-      'secret',
-      'supabaseKey',
-    ];
+    // Use the comprehensive masking utility
+    const masked = maskSensitiveObject(context);
 
-    const masked = { ...context };
-
-    for (const key of sensitiveKeys) {
-      if (key in masked && typeof masked[key] === 'string') {
-        const value = masked[key] as string;
-        if (value.length > 4) {
-          masked[key] = `${value.substring(0, 4)}****`;
-        } else {
-          masked[key] = '****';
-        }
+    // In development, audit for exposed credentials
+    if (this.enableCredentialAudit && process.env.NODE_ENV !== 'production') {
+      const audit = auditContextForCredentials(context);
+      if (!audit.safe) {
+        console.error(
+          '[SECURITY WARNING] Exposed credentials detected in log context:',
+          audit.exposedFields
+        );
       }
     }
 
     return masked;
+  }
+
+  /**
+   * Sanitize error messages and stack traces
+   */
+  private sanitizeError(error: Error | unknown): string {
+    return createSafeErrorMessage(error);
   }
 
   /**
@@ -108,9 +113,11 @@ class Logger {
     if (this.shouldLog('error')) {
       let errorInfo = '';
       if (error) {
-        errorInfo = ` | Error: ${error.message}`;
+        const sanitizedMessage = this.sanitizeError(error);
+        errorInfo = ` | Error: ${sanitizedMessage}`;
         if (error.stack && process.env.LOG_LEVEL === 'debug') {
-          errorInfo += ` | Stack: ${error.stack}`;
+          const sanitizedStack = maskSensitiveString(error.stack);
+          errorInfo += ` | Stack: ${sanitizedStack}`;
         }
       }
       console.error(this.formatLog('error', message, context) + errorInfo);
