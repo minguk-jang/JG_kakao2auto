@@ -120,10 +120,7 @@ export async function retryWithBackoff<T>(
       }
 
       // Wait before retrying with exponential backoff
-      const delay = Math.min(
-        currentDelay,
-        finalConfig.maxDelayMs
-      );
+      const delay = Math.min(currentDelay, finalConfig.maxDelayMs);
 
       logger.debug(`${operationName}: Retrying in ${delay}ms`, {
         attempt,
@@ -181,10 +178,7 @@ export class CircuitBreaker {
 
     if (this.state === 'open') {
       // Check if reset timeout has elapsed
-      if (
-        this.lastFailureTime &&
-        Date.now() - this.lastFailureTime >= this.config.resetTimeoutMs
-      ) {
+      if (this.lastFailureTime && Date.now() - this.lastFailureTime >= this.config.resetTimeoutMs) {
         this.state = 'half-open';
         logger.info('Circuit breaker: transitioning to half-open');
         return true;

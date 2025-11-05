@@ -155,7 +155,8 @@ export const ERROR_MESSAGES = {
 
   // Summarization errors
   SUMMARY_GENERATION_FAILED: 'Failed to generate summary for article',
-  SUMMARY_INVALID_LENGTH: 'Generated summary has invalid length (expected {min}-{max}, got {actual})',
+  SUMMARY_INVALID_LENGTH:
+    'Generated summary has invalid length (expected {min}-{max}, got {actual})',
   GEMINI_API_ERROR: 'Gemini API error: {message}',
 
   // Delivery errors
@@ -166,7 +167,7 @@ export const ERROR_MESSAGES = {
   // Validation errors
   INVALID_ARTICLE: 'Invalid article: {reason}',
   INVALID_URL: 'Invalid article URL format',
-  ARTICLE_DUPLICATE: 'Duplicate article (URL already in today\'s summary)',
+  ARTICLE_DUPLICATE: "Duplicate article (URL already in today's summary)",
 
   // Unknown error
   UNKNOWN: 'An unknown error occurred',

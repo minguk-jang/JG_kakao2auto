@@ -176,10 +176,7 @@ export function handleServiceError(
 /**
  * Validate required fields
  */
-export function validateRequired(
-  obj: Record<string, unknown>,
-  requiredFields: string[]
-): void {
+export function validateRequired(obj: Record<string, unknown>, requiredFields: string[]): void {
   const missing: string[] = [];
 
   for (const field of requiredFields) {
@@ -189,19 +186,14 @@ export function validateRequired(
   }
 
   if (missing.length > 0) {
-    throw new Error(
-      `Missing required fields: ${missing.join(', ')}`
-    );
+    throw new Error(`Missing required fields: ${missing.join(', ')}`);
   }
 }
 
 /**
  * Safe JSON parse with error handling
  */
-export function safeJsonParse<T>(
-  jsonString: string,
-  defaultValue: T
-): T {
+export function safeJsonParse<T>(jsonString: string, defaultValue: T): T {
   try {
     return JSON.parse(jsonString) as T;
   } catch (error) {

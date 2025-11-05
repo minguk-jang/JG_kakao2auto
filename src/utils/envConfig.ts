@@ -61,8 +61,7 @@ export function loadEnvConfig(): EnvironmentConfig {
     kakaoTalkApiKey: process.env.KAKAO_TALK_API_KEY!,
     geminiApiKey: process.env.GEMINI_API_KEY!,
     newsApiKey: process.env.NEWS_API_KEY,
-    vercelEnv: (process.env.VERCEL_ENV as 'development' | 'production' | 'preview') ||
-      'production',
+    vercelEnv: (process.env.VERCEL_ENV as 'development' | 'production' | 'preview') || 'production',
     logLevel: (process.env.LOG_LEVEL as 'debug' | 'info' | 'warn' | 'error') || 'info',
     supabaseEnabled,
     supabaseUrl: process.env.SUPABASE_URL,
