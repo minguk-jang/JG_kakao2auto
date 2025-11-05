@@ -1,0 +1,118 @@
+{
+  "korean_news": [
+    {
+      "id": "chosun-001",
+      "title": "한국 수출 지난달 15% 증가, 반도체 주도",
+      "source": "조선비즈",
+      "url": "https://example.com/chosun/001",
+      "publishedAt": "2025-11-06T12:00:00Z",
+      "content": "한국의 수출이 전월 대비 15% 증가하며 경기 회복세를 보였다. 특히 반도체 분야에서 가장 큰 성장을 기록했으며, 자동차 부품과 디스플레이 분야도 선전했다. 전문가들은 글로벌 반도체 수요 회복이 주요 원인이라고 분석했다.",
+      "language": "ko",
+      "category": "stocks"
+    },
+    {
+      "id": "hankyung-001",
+      "title": "달러 강세 계속, 원화 환율 1,300원 돌파",
+      "source": "한국경제",
+      "url": "https://example.com/hankyung/001",
+      "publishedAt": "2025-11-06T11:30:00Z",
+      "content": "미국 금리 인상 우려로 달러 강세가 지속되고 있다. 한국 원화는 달러 대비 1,300원을 넘어서면서 2년 만에 가장 약한 수준을 기록했다. 금융 전문가들은 앞으로 달러는 더욱 강해질 가능성이 있다고 예측했다.",
+      "language": "ko",
+      "category": "foreign exchange"
+    },
+    {
+      "id": "maeil-001",
+      "title": "코스피 2,900 선 회복, 외국인 매수 본격화",
+      "source": "매일경제",
+      "url": "https://example.com/maeil/001",
+      "publishedAt": "2025-11-06T10:45:00Z",
+      "content": "서울 코스피가 2,900선을 회복하며 상승세를 보였다. 외국인 투자자들의 매수가 이어지면서 장 초반부터 강세를 나타냈다. 특히 대형주와 반도체 종목이 주도적으로 올랐다.",
+      "language": "ko",
+      "category": "stocks"
+    },
+    {
+      "id": "sedaily-001",
+      "title": "SK하이닉스, 3분기 실적 예상치 상회",
+      "source": "서울경제",
+      "url": "https://example.com/sedaily/001",
+      "publishedAt": "2025-11-06T09:15:00Z",
+      "content": "SK하이닉스가 3분기 실적에서 시장 예상치를 상회하는 실적을 기록했다. 반도체 시황 호조와 환율 상승이 긍정적으로 작용했으며, 4분기 전망도 긍정적인 것으로 평가받고 있다.",
+      "language": "ko",
+      "category": "stocks"
+    },
+    {
+      "id": "kmib-001",
+      "title": "삼성전자, 부산 신공장 투자 결정",
+      "source": "국민일보",
+      "url": "https://example.com/kmib/001",
+      "publishedAt": "2025-11-06T08:30:00Z",
+      "content": "삼성전자가 부산에 대규모 신공장 건설을 결정했다. 이는 반도체 산업 중심지 다변화 전략의 일환으로, 향후 국내 일자리 창출에도 기여할 것으로 예상된다.",
+      "language": "ko",
+      "category": "business"
+    }
+  ],
+  "international_news": [
+    {
+      "id": "reuters-001",
+      "title": "Fed 금리 인상 준비, 글로벌 시장 영향 우려",
+      "source": "Reuters",
+      "url": "https://example.com/reuters/001",
+      "publishedAt": "2025-11-06T15:00:00Z",
+      "content": "Federal Reserve이 금리 인상을 준비 중인 것으로 알려졌다. 이는 글로벌 금융 시장에 광범위한 영향을 미칠 것으로 예상되며, 신흥국 자본 유출 우려도 제기되고 있다.",
+      "language": "en",
+      "category": "business"
+    },
+    {
+      "id": "bloomberg-001",
+      "title": "Tesla Stock Surges on AI Hype",
+      "source": "Bloomberg",
+      "url": "https://example.com/bloomberg/001",
+      "publishedAt": "2025-11-06T14:30:00Z",
+      "content": "Tesla's stock price surged today on renewed enthusiasm for artificial intelligence integration in vehicles. Industry analysts are divided on whether the current valuation is justified by fundamentals.",
+      "language": "en",
+      "category": "stocks"
+    },
+    {
+      "id": "ft-001",
+      "title": "European Central Bank Holds Rates Steady",
+      "source": "Financial Times",
+      "url": "https://example.com/ft/001",
+      "publishedAt": "2025-11-06T13:45:00Z",
+      "content": "The European Central Bank maintained interest rates at current levels, citing moderate inflation expectations. Policymakers indicated that further rate decisions will depend on incoming economic data.",
+      "language": "en",
+      "category": "business"
+    },
+    {
+      "id": "cnbc-001",
+      "title": "Apple Reports Better-Than-Expected Earnings",
+      "source": "CNBC",
+      "url": "https://example.com/cnbc/001",
+      "publishedAt": "2025-11-06T12:15:00Z",
+      "content": "Apple's quarterly earnings exceeded analyst expectations, driven by strong iPhone and services revenue. The company provided optimistic guidance for the upcoming quarter.",
+      "language": "en",
+      "category": "stocks"
+    },
+    {
+      "id": "wsj-001",
+      "title": "Oil Prices Rise on OPEC Output Cuts",
+      "source": "Wall Street Journal",
+      "url": "https://example.com/wsj/001",
+      "publishedAt": "2025-11-06T11:00:00Z",
+      "content": "Crude oil prices increased following OPEC's announcement of continued production cuts. Analysts attribute the move to efforts to stabilize global energy markets.",
+      "language": "en",
+      "category": "commodities"
+    }
+  ],
+  "mixed_articles": [
+    {
+      "id": "mixed-001",
+      "title": "글로벌 공급망 전환, 한국 기업 기회의 장",
+      "source": "한국경제신문",
+      "url": "https://example.com/mixed/001",
+      "publishedAt": "2025-11-06T07:00:00Z",
+      "content": "미국과 중국의 무역 분쟁으로 인한 글로벌 공급망 재편 과정에서 한국 기업들이 새로운 기회를 맞이하고 있다. 특히 반도체, 전자 부품, 배터리 분야에서 수주 증가가 예상되고 있다.",
+      "language": "ko",
+      "category": "business"
+    }
+  ]
+}
