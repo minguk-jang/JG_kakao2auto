@@ -112,7 +112,9 @@ export default async (req: VercelRequest, res: VercelResponse) => {
     });
 
     if (summaryArticles.length === 0) {
-      logger.error('No articles were successfully summarized, aborting delivery', { executionId });
+      logger.warn('No articles were successfully summarized, aborting delivery', {
+        executionId,
+      });
       return res.status(200).json({
         success: false,
         status: 'summarization_failed',
@@ -137,7 +139,7 @@ export default async (req: VercelRequest, res: VercelResponse) => {
 
     // Validate summary
     if (!deliverySummary.isValid()) {
-      logger.error('Delivery summary validation failed', {
+      logger.warn('Delivery summary validation failed', {
         executionId,
         summaryId: deliverySummary.id,
       });

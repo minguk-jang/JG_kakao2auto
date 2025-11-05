@@ -259,7 +259,7 @@ describe('Daily News Delivery Flow', () => {
   describe('Error Handling', () => {
     it('should handle invalid service initialization gracefully', () => {
       expect(() => {
-        new NewsAggregator('');
+        new NewsAggregator('', '');
       }).not.toThrow();
     });
   });

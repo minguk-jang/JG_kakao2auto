@@ -9,7 +9,7 @@ import { DailySummary as DailySummaryContract, KakaoTalkResponse, ServiceError }
 import { KAKAO_TALK_CONFIG, MESSAGE_TEMPLATE } from '../config/constants';
 import { logger } from '../utils/logger';
 import { retryWithBackoff } from '../utils/retryLogic';
-import { createServiceError, classifyHttpStatus, isRetryableError } from '../utils/errorHandler';
+import { createServiceError } from '../utils/errorHandler';
 
 export interface DeliveryResult {
   success: boolean;
@@ -23,7 +23,6 @@ export class KakaoTalkClient {
   private kakaoTalkApiKey: string;
   private kakaoTalkUserId: string;
   private kakaoTalkApiUrl: string;
-  private maxRetries = 3;
 
   constructor(kakaoTalkApiKey: string, kakaoTalkUserId: string) {
     this.kakaoTalkApiKey = kakaoTalkApiKey;
@@ -80,7 +79,7 @@ export class KakaoTalkClient {
     } catch (error) {
       const duration = Date.now() - startTime;
       const serviceError = error instanceof Error && (error as any).retryable !== undefined
-        ? (error as ServiceError)
+        ? (error as unknown as ServiceError)
         : createServiceError(error, 'Send daily summary');
 
       logger.error('Failed to send daily summary', error as Error, {

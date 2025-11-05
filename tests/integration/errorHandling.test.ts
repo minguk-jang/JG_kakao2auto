@@ -84,8 +84,8 @@ describe('Error Handling and Resilience', () => {
       // Check that delays are increasing (roughly)
       // Note: We can't be too strict about timing in tests
       if (timestamps.length >= 3) {
-        const delay1 = timestamps[1] - timestamps[0];
-        const delay2 = timestamps[2] - timestamps[1];
+        const delay1 = timestamps[1]! - timestamps[0]!;
+        const delay2 = timestamps[2]! - timestamps[1]!;
         // delay2 should be roughly 2x delay1 (accounting for test execution time)
         expect(delay2).toBeGreaterThanOrEqual(delay1 / 2);
       }
@@ -133,19 +133,6 @@ describe('Error Handling and Resilience', () => {
     it('should continue with partial results when one source fails', async () => {
       const aggregator = new NewsAggregator('test-client-id', 'test-client-secret');
 
-      // Mock successful result
-      const mockArticles = (mockNews as any).korean_news || [];
-      const testArticles = mockArticles.slice(0, 3).map((article: any) => ({
-        id: article.id,
-        title: article.title,
-        source: article.source,
-        url: article.url,
-        publishedAt: article.publishedAt,
-        content: article.content,
-        language: article.language as 'ko' | 'en',
-        category: article.category,
-      }));
-
       // We can't easily mock fetch in vitest without additional setup,
       // so we just verify the instance is created correctly for partial failures
       expect(aggregator).toBeDefined();
@@ -169,27 +156,6 @@ describe('Error Handling and Resilience', () => {
   describe('Summarizer Resilience', () => {
     it('should skip individual article failures and continue summarization', async () => {
       const summarizer = new Summarizer('test-gemini-key');
-
-      const articles: NewsArticle[] = [
-        new NewsArticle({
-          id: 'test-1',
-          title: 'Article 1',
-          source: 'Source 1',
-          url: 'https://example.com/1',
-          publishedAt: new Date().toISOString(),
-          content: 'Content 1 for testing',
-          language: 'ko',
-        }),
-        new NewsArticle({
-          id: 'test-2',
-          title: 'Article 2',
-          source: 'Source 2',
-          url: 'https://example.com/2',
-          publishedAt: new Date().toISOString(),
-          content: 'Content 2 for testing',
-          language: 'ko',
-        }),
-      ];
 
       // Verify summarizer is properly initialized
       expect(summarizer).toBeDefined();
@@ -340,13 +306,11 @@ describe('Error Handling and Resilience', () => {
 
       // System should still process with 1 article
       expect(allArticles.length).toBe(1);
-      expect(allArticles[0].language).toBe('ko');
+      expect(allArticles[0]?.language).toBe('ko');
     });
 
     it('should handle partial summarization (some articles fail)', () => {
       const mockArticles = (mockNews as any).korean_news || [];
-      const failedArticles: NewsArticle[] = [];
-      const successfulSummaries: any[] = [];
 
       // Simulate 3 successful, 2 failed
       const articles = mockArticles.slice(0, 5).map((article: any) => ({

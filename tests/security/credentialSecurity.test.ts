@@ -9,7 +9,7 @@
  * - Configuration objects
  */
 
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, afterEach } from 'vitest';
 import { validateEnvironmentVariables, ENV_VALIDATION } from '../../src/config/constants';
 import {
   maskSensitiveObject,
